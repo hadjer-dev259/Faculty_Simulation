@@ -1,0 +1,17 @@
+Parameter,Value
+Students,1200.0
+Teachers,80.0
+Amphitheaters,4.0
+Amphitheater Capacity,200.0
+Classrooms,12.0
+Classroom Capacity,40.0
+Labs,3.0
+Computers per Lab,30.0
+Library Capacity,80.0
+Cafeteria Counters,3.0
+Printers,1.0
+Room Volume,200.0
+CO2 Production,0.018
+Outdoor CO2,420.0
+Ventilation Rate,100.0
+CO2 Limit,1000.0

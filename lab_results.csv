@@ -1,0 +1,3 @@
+Scenario,Mean Waiting Time,Waiting CI Lower,Waiting CI Upper,Mean Utilization,Utilization CI Lower,Utilization CI Upper
+Baseline,0.0,0.0,0.0,22.678748151078583,22.098784319802817,23.25871198235435
+One Lab Closed,0.0,0.0,0.0,34.01812222661786,33.14817647970421,34.88806797353151
