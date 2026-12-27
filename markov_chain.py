@@ -1,4 +1,7 @@
-"""Markov chain of student movements (30-minute step)."""
+"""Markov chain of student movements (30-minute step).
+States: C=classroom/session, L=library, B=break/cafeteria,
+F=free-access lab, O=outside. P is an assumed default matrix (rows sum to 1);
+it is NOT estimated from real observations yet."""
 from math import gcd
 import matplotlib.pyplot as plt
 import networkx as nx

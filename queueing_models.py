@@ -1,6 +1,21 @@
-"""Analytical models: M/M/c, M/M/1/K, Erlang B."""
+"""Analytical models: M/M/1, M/M/c, M/M/1/K, Erlang B (time unit: minute)."""
 from math import factorial
 import params as p
+
+
+def mm1(lam, mu):
+    """M/M/1: one server, infinite queue. Stable only if rho = lam/mu < 1.
+    L = rho/(1-rho), Lq = rho^2/(1-rho), W = 1/(mu-lam), Wq = W - 1/mu.
+    Little's law check: L = lam*W and Lq = lam*Wq."""
+    rho = lam / mu
+    if rho >= 1:
+        return dict(c=1, rho=rho, stable=False)
+    L = rho / (1 - rho)
+    Lq = rho**2 / (1 - rho)
+    W = 1 / (mu - lam)
+    Wq = W - 1 / mu
+    return dict(c=1, rho=rho, stable=True, pi0=1-rho, P_wait=rho,
+                L=L, Lq=Lq, W=W, Wq=Wq, utilization=rho)
 
 
 def mmc(lam, mu, c):
@@ -53,6 +68,9 @@ def erlang_b(a, c):
 
 
 if __name__ == "__main__":
+    print("Printing as M/M/1 (infinite queue, for comparison with M/M/1/K):")
+    print(" ", mm1(p.PRINT_LAMBDA, p.PRINT_MU))
+    print("Cafeteria, one counter at peak (unstable):", mm1(p.CAF_LAMBDA_PEAK, p.CAF_MU))
     print("Cafeteria, peak:")
     for c in (2, 3, 4):
         print(" ", mmc(p.CAF_LAMBDA_PEAK, p.CAF_MU, c))

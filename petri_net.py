@@ -1,4 +1,8 @@
-"""Allocation of ONE lab: Petri net, reachability, invariants, SPN -> CTMC."""
+"""Allocation of ONE lab: Petri net, reachability, invariants, SPN -> CTMC.
+Places hold tokens: Comp = free computers, Used = computers in free access,
+Tech = teacher/lab available for a session, Session = session in progress.
+Transitions: t1 session start (needs all N computers + Tech), t2 session end,
+t3 free-access entry, t4 free-access exit. Booking variant adds Open/Requested."""
 import networkx as nx
 import numpy as np
 from scipy.linalg import null_space
