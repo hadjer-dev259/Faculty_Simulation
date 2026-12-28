@@ -28,7 +28,13 @@ def clock_from_minutes(minutes):
 
 
 def sample_time_in_faculty(rng):
-    """Teacher default: Normal(mean=5h, std=1.5h), minimum 1h."""
+    """Sample one visit duration for one student.
+
+    Teacher default: Normal(mean=5h, std=1.5h). Values below 1h are
+    resampled (truncation/minimum rule). The caller caps departure at
+    18:00, so a late arrival may realise less than the sampled duration.
+    Each student has one visit only; there are no re-entries.
+    """
     while True:
         hours = rng.gauss(5.0, 1.5)
         if hours >= 1.0:
@@ -65,9 +71,3 @@ def teaching_resource_name(student_id, slot_id):
     if choice < 56:
         return "classrooms"
     return "computer_labs"
-
-
-def break_resource_name(student_id, break_number):
-    """Deterministic rotation for activities between teaching sessions."""
-    choice = (student_id + break_number) % 4
-    return ["library", "computer_labs", "cafeteria", "printing"][choice]

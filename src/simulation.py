@@ -19,7 +19,6 @@ try:
     from .resources import build_resources
     from .students import (
         Student,
-        break_resource_name,
         clock_from_minutes,
         current_session,
         minutes_from_0730,
@@ -31,7 +30,6 @@ except ImportError:  # Allows running this file directly.
     from resources import build_resources
     from students import (
         Student,
-        break_resource_name,
         clock_from_minutes,
         current_session,
         minutes_from_0730,
@@ -43,7 +41,12 @@ except ImportError:  # Allows running this file directly.
 
 START_TIME = 0.0       # 07:30
 END_TIME = 630.0       # 18:00
-POPULATION = 1200      # Teacher reduced-model population
+POPULATION = 1200      # Teacher reduced-model enrolled population
+
+# Library has no arrival rate in services.csv. These two values are a
+# documented operational assumption for break visits only.
+LIBRARY_BREAK_PROBABILITY = 0.05
+LIBRARY_VISIT_MINUTES = 30.0
 
 
 class FacultySimulation:
@@ -91,17 +94,53 @@ class FacultySimulation:
                 return float(row["arrival_rate_per_min"]), end
         return 0.0, END_TIME
 
-    def service_mean(self, service_name, peak=False):
-        rows = self.services_df[self.services_df["service"] == service_name]
-        if service_name == "cafeteria":
-            # The first cafeteria row in services.csv is the noon peak.
-            row = rows.iloc[0] if peak else rows.iloc[1]
-        else:
-            row = rows.iloc[0]
-        return float(row["service_mean_min"])
+    def service_rows(self, service_name):
+        return self.services_df[self.services_df["service"] == service_name]
+
+    def expected_service_requests(self, service_name, start, end):
+        """Expected requests in [start, end) from services.csv rates.
+
+        Each rate interval contributes rate x overlap minutes. This is
+        used only for the break-based demand approximation: the expected
+        number of requests during a break is shared among the students
+        present, giving one choice probability per student per break.
+        Realised break requests are therefore not the same stream as a
+        continuous M/M/c analytical arrival process.
+        """
+        expected = 0.0
+        for _, row in self.service_rows(service_name).iterrows():
+            rate_start = minutes_from_0730(row["start_time"])
+            rate_end = minutes_from_0730(row["end_time"])
+            overlap = max(0.0, min(end, rate_end) - max(start, rate_start))
+            expected += float(row["arrival_rate_per_min"]) * overlap
+        return expected
+
+    def service_mean(self, service_name, start, end):
+        """Overlap-weighted service mean from services.csv for [start, end)."""
+        weighted = 0.0
+        total_overlap = 0.0
+        for _, row in self.service_rows(service_name).iterrows():
+            rate_start = minutes_from_0730(row["start_time"])
+            rate_end = minutes_from_0730(row["end_time"])
+            overlap = max(0.0, min(end, rate_end) - max(start, rate_start))
+            weighted += float(row["service_mean_min"]) * overlap
+            total_overlap += overlap
+        if total_overlap == 0:
+            rows = self.service_rows(service_name)
+            return float(rows.iloc[0]["service_mean_min"])
+        return weighted / total_overlap
 
     def student_generator(self):
-        """Piecewise Poisson arrivals, capped at 1,200 unique students."""
+        """Piecewise non-homogeneous Poisson entrance generator.
+
+        Rates come from arrivals.csv and apply until either the finite
+        population cap of 1,200 unique students is reached or the day
+        ends. Each student enters once only (no re-entries). The
+        unrestricted integral of the rates is 2,160 expected arrivals
+        over the day (720 expected between 07:30 and 09:30), while this
+        finite-population model is capped at 1,200 unique students, so
+        generation normally stops before noon.
+        """
         while self.generated_students < POPULATION and self.env.now < END_TIME:
             rate, interval_end = self.arrival_rate(self.env.now)
             if rate <= 0:
@@ -128,8 +167,16 @@ class FacultySimulation:
             student = Student(student_id, self.env.now, departure)
             self.env.process(self.student_process(student))
 
-    def use_resource(self, resource_name, holding_time, latest_finish):
-        """Request a resource and hold it, respecting the student's departure."""
+    def use_resource(self, resource_name, holding_time, latest_finish,
+                     no_wait=False):
+        """Request a resource and hold it, respecting the student's deadline.
+
+        no_wait=True is the free-access lab M/M/c/c loss rule: if every
+        computer is occupied the request is rejected immediately and no
+        queue is formed. Scheduled teaching use keeps queueing behaviour.
+        Waiting time is recorded separately for served and timed-out
+        requests; immediate rejections have no waiting time.
+        """
         resource = self.resources[resource_name]
         resource.requests += 1
 
@@ -138,7 +185,12 @@ class FacultySimulation:
             resource.system_capacity is not None
             and resource.in_system >= resource.system_capacity
         ):
-            resource.rejected += 1
+            resource.immediate_rejections += 1
+            return False
+
+        # Free-access labs: M/M/c/c, immediate rejection, no waiting queue.
+        if no_wait and resource.resource.count >= resource.capacity:
+            resource.immediate_rejections += 1
             return False
 
         request = resource.request()
@@ -148,8 +200,8 @@ class FacultySimulation:
 
         if request not in result:
             request.cancel()
-            resource.rejected += 1
-            resource.waiting_times.append(self.env.now - request_start)
+            resource.timed_out += 1
+            resource.timeout_waiting_times.append(self.env.now - request_start)
             return False
 
         resource.waiting_times.append(self.env.now - request_start)
@@ -211,13 +263,24 @@ class FacultySimulation:
                     # of sending every student to a service at every break.
                     break_duration = break_end - self.env.now
                     present = max(1, self.students_present)
-                    peak = minutes_from_0730("11:30") <= self.env.now < minutes_from_0730("13:30")
-                    cafeteria_rate = 2.0 if peak else 0.3
+                    # Break-based demand approximation. Students are the
+                    # only entities, so nobody is in a classroom and a
+                    # service at the same time. Expected requests during
+                    # this break are computed from services.csv using the
+                    # actual overlap with each rate interval, then shared
+                    # among present students. Each student makes at most
+                    # one service choice per break. Realised requests are
+                    # not directly equivalent to a continuous M/M/c
+                    # analytical arrival stream.
                     probabilities = {
-                        "cafeteria": cafeteria_rate * break_duration / present,
-                        "printing": 0.4 * break_duration / present,
-                        "computer_labs": 0.5 * break_duration / present,
-                        "library": 0.05,
+                        "cafeteria": self.expected_service_requests(
+                            "cafeteria", self.env.now, break_end) / present,
+                        "printing": self.expected_service_requests(
+                            "printing", self.env.now, break_end) / present,
+                        "computer_labs": self.expected_service_requests(
+                            "free_access_computer_lab",
+                            self.env.now, break_end) / present,
+                        "library": LIBRARY_BREAK_PROBABILITY,
                     }
                     draw = self.rng.random()
                     cumulative = 0.0
@@ -231,26 +294,26 @@ class FacultySimulation:
                         yield self.env.timeout(break_duration)
                         continue
 
-                    if resource_name == "cafeteria":
-                        peak = minutes_from_0730("11:30") <= self.env.now < minutes_from_0730("13:30")
-                        holding = self.rng.expovariate(
-                            1.0 / self.service_mean("cafeteria", peak=peak)
-                        )
-                    elif resource_name == "printing":
-                        holding = self.rng.expovariate(
-                            1.0 / self.service_mean("printing")
-                        )
-                    elif resource_name == "computer_labs":
-                        holding = self.rng.expovariate(
-                            1.0 / self.service_mean("free_access_computer_lab")
-                        )
-                    else:  # Library: simple 30-minute visit assumption.
-                        holding = 30.0
+                    service_names = {
+                        "cafeteria": "cafeteria",
+                        "printing": "printing",
+                        "computer_labs": "free_access_computer_lab",
+                    }
+                    if resource_name in service_names:
+                        mean = self.service_mean(
+                            service_names[resource_name],
+                            self.env.now, break_end)
+                        holding = self.rng.expovariate(1.0 / mean)
+                    else:  # Library: documented 30-minute visit assumption.
+                        holding = LIBRARY_VISIT_MINUTES
 
                     used = yield from self.use_resource(
                         resource_name,
                         holding_time=min(holding, break_end - self.env.now),
                         latest_finish=break_end,
+                        # Free-access lab use is M/M/c/c (no waiting);
+                        # scheduled teaching lab use above still queues.
+                        no_wait=(resource_name == "computer_labs"),
                     )
                     if not used and self.env.now < break_end:
                         # Wait for the next session instead of retrying forever.
@@ -281,13 +344,24 @@ class FacultySimulation:
     def run(self):
         self.env.process(self.student_generator())
         self.env.process(self.monitor())
-        self.env.run(until=END_TIME + 1)
+        # Run just past 18:00 so departures scheduled exactly at 18:00
+        # are processed; save_results then aligns the final 18:00 row
+        # with the summary.
+        self.env.run(until=END_TIME + 0.001)
         return self.save_results()
 
     def save_results(self):
         self.results_dir.mkdir(parents=True, exist_ok=True)
         self.figures_dir.mkdir(parents=True, exist_ok=True)
 
+        # Align the final 18:00 time-series row with the summary state
+        # after 18:00 departures have been processed.
+        if self.time_series and self.time_series[-1]["time_min_after_0730"] == END_TIME:
+            self.time_series[-1].update({
+                "students_present": self.students_present,
+                "total_arrivals": self.total_arrivals,
+                "total_departures": self.total_departures,
+            })
         time_series = pd.DataFrame(self.time_series)
         resource_results = pd.DataFrame(
             [resource.summary() for resource in self.resources.values()]

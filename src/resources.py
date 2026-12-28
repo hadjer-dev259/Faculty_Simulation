@@ -17,8 +17,13 @@ class TrackedResource:
 
         self.requests = 0
         self.served = 0
-        self.rejected = 0
-        self.waiting_times = []
+        # Immediate rejections never enter a queue (printing system full,
+        # or free-access lab M/M/c/c loss). Timed-out requests waited in a
+        # queue but were not served before the student's deadline.
+        self.immediate_rejections = 0
+        self.timed_out = 0
+        self.waiting_times = []          # served requests only
+        self.timeout_waiting_times = []  # timed-out requests only
         self.queue_samples = []
         self.utilisation_samples = []
         self.max_queue_length = 0
@@ -41,6 +46,10 @@ class TrackedResource:
             sum(self.waiting_times) / len(self.waiting_times)
             if self.waiting_times else 0.0
         )
+        average_timeout_wait = (
+            sum(self.timeout_waiting_times) / len(self.timeout_waiting_times)
+            if self.timeout_waiting_times else 0.0
+        )
         average_queue = (
             sum(self.queue_samples) / len(self.queue_samples)
             if self.queue_samples else 0.0
@@ -54,8 +63,11 @@ class TrackedResource:
             "capacity": self.capacity,
             "requests": self.requests,
             "served": self.served,
-            "rejected_or_timed_out": self.rejected,
+            "immediate_rejections": self.immediate_rejections,
+            "timed_out_requests": self.timed_out,
+            "rejected_or_timed_out": self.immediate_rejections + self.timed_out,
             "average_waiting_time_min": round(average_wait, 4),
+            "average_timeout_waiting_time_min": round(average_timeout_wait, 4),
             "maximum_queue_length": self.max_queue_length,
             "average_queue_length": round(average_queue, 4),
             "average_utilisation": round(average_utilisation, 4),

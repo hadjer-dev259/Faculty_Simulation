@@ -1,7 +1,7 @@
-seed,resource,capacity,requests,served,rejected_or_timed_out,average_waiting_time_min,maximum_queue_length,average_queue_length,average_utilisation
-42,amphitheatres,1200,2968,2968,0,0.0,0,0.0,0.2857
-42,classrooms,480,1198,1198,0,0.0,0,0.0,0.2901
-42,computer_labs,90,295,295,0,0.0,0,0.0,0.305
-42,library,80,185,185,0,0.0,0,0.0,0.0357
-42,cafeteria,3,70,70,0,2.293,16,0.2742,0.047
-42,printing,1,57,36,21,6.0659,9,0.3629,0.0967
+seed,resource,capacity,requests,served,immediate_rejections,timed_out_requests,rejected_or_timed_out,average_waiting_time_min,average_timeout_waiting_time_min,maximum_queue_length,average_queue_length,average_utilisation
+42,amphitheatres,1200,2968,2968,0,0,0,0.0,0.0,0,0.0,0.2857
+42,classrooms,480,1198,1198,0,0,0,0.0,0.0,0,0.0,0.2901
+42,computer_labs,90,295,295,0,0,0,0.0,0.0,0,0.0,0.305
+42,library,80,185,185,0,0,0,0.0,0.0,0,0.0,0.0357
+42,cafeteria,3,70,70,0,0,0,2.293,0.0,16,0.2742,0.047
+42,printing,1,57,36,20,1,21,5.9566,10.0,9,0.3629,0.0967
