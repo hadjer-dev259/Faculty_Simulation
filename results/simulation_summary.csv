@@ -1,0 +1,2 @@
+seed,simulation_start,simulation_end,defined_population,unique_students_generated,total_arrivals,total_departures,students_present_at_end,maximum_students_present
+42,07:30,18:00,1200,1200,1200,1200,0,1055

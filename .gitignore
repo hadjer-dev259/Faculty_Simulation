@@ -1,0 +1,5 @@
+anaconda_projects/
+**/anaconda_projects/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc

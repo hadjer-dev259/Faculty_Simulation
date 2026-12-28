@@ -1,0 +1,7 @@
+resource_id,resource_type,count,capacity_per_unit,capacity_unit,total_capacity,source_type,notes
+amphitheatre,teaching_room,6,200,seats,1200,official_count_teacher_default_capacity,"6 amphitheatres named Amphi 1 to Amphi 6 in official faculty documents; capacity 200 seats is the teacher default, not an official capacity"
+classroom,teaching_room,12,40,seats,480,teacher_default,Reserved by timetable
+computer_lab,computer_laboratory,3,30,computers,90,teacher_default,Scheduled sessions and free access
+library,library,1,80,seats,80,teacher_default,Reading room
+cafeteria_counter,service_counter,3,1,student_at_a_time,3,teacher_default,Queueing service
+printer,printing_service,1,1,job_at_a_time,1,teacher_default,Maximum 10 jobs waiting or in service

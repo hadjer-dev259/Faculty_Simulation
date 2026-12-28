@@ -1,0 +1,7 @@
+process,start_time,end_time,duration_min,arrival_rate_per_min,expected_arrivals,source_type,notes
+entrance,07:30,08:00,30,15,450,teacher_default,Piecewise-constant Poisson process
+entrance,08:00,09:30,90,3,270,teacher_default,Piecewise-constant Poisson process
+entrance,09:30,11:20,110,4,440,teacher_default,Piecewise-constant Poisson process
+entrance,11:20,13:00,100,3,300,teacher_default,Piecewise-constant Poisson process
+entrance,13:00,14:40,100,5,500,teacher_default,Piecewise-constant Poisson process
+entrance,14:40,18:00,200,1,200,teacher_default,Piecewise-constant Poisson process

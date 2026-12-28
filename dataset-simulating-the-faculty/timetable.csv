@@ -1,0 +1,7 @@
+slot_id,start_time,end_time,duration_min,source_type,notes
+session_1,08:00,09:30,90,teacher_default,Teaching session
+session_2,09:40,11:10,90,teacher_default,Teaching session
+session_3,11:20,12:50,90,teacher_default,Teaching session
+session_4,13:00,14:30,90,teacher_default,Teaching session
+session_5,14:40,16:10,90,teacher_default,Teaching session
+session_6,16:20,17:50,90,teacher_default,Teaching session

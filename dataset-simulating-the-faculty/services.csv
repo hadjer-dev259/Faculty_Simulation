@@ -1,0 +1,6 @@
+service,start_time,end_time,arrival_rate_per_min,servers,service_distribution,service_mean_min,system_capacity,source_type,notes
+cafeteria,11:30,13:30,2,3,exponential,1.2,,teacher_default,Noon peak; M/M/c model
+cafeteria,07:30,11:30,0.3,3,exponential,1.2,,teacher_default,Outside peak
+cafeteria,13:30,18:00,0.3,3,exponential,1.2,,teacher_default,Outside peak
+printing,07:30,18:00,0.4,1,exponential,2,10,teacher_default,M/M/1/K with K=10 jobs in system
+free_access_computer_lab,07:30,18:00,0.5,90,exponential,45,90,teacher_default,90 computers total; loss system M/M/c/c when all computers are busy
