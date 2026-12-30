@@ -1,3 +1,4 @@
-Scenario,Mean Waiting Time,Waiting CI Lower,Waiting CI Upper,Mean Utilization,Utilization CI Lower,Utilization CI Upper
-Baseline,0.0,0.0,0.0,22.678748151078583,22.098784319802817,23.25871198235435
-One Lab Closed,0.0,0.0,0.0,34.01812222661786,33.14817647970421,34.88806797353151
+Scenario,Labs,Computers,Arrival Rate (per min),Replications,Mean Requests,Mean Served,Mean Blocked,Mean Blocking %,Blocking CI Lower,Blocking CI Upper,Erlang B Blocking %,Mean Utilization,Utilization CI Lower,Utilization CI Upper
+Baseline,3,90,0.5,20,311.35,311.35,0.0,0.0,0.0,0.0,5.660632978184075e-25,22.678748151078583,22.098784319802803,23.258711982354363
+One Lab Closed,2,60,0.5,20,311.35,311.35,0.0,0.0,0.0,0.0,2.7488459028512477e-09,34.01812222661787,33.148176479704205,34.888067973531534
+20% More Students,3,90,0.6,20,372.75,372.75,0.0,0.0,0.0,0.0,8.411084052123282e-20,27.238049090609127,26.65051769471813,27.825580486500126

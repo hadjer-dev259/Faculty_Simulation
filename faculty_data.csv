@@ -1,17 +1,18 @@
-Parameter,Value
-Students,1200.0
-Teachers,80.0
-Amphitheaters,4.0
-Amphitheater Capacity,200.0
-Classrooms,12.0
-Classroom Capacity,40.0
-Labs,3.0
-Computers per Lab,30.0
-Library Capacity,80.0
-Cafeteria Counters,3.0
-Printers,1.0
-Room Volume,200.0
-CO2 Production,0.018
-Outdoor CO2,420.0
-Ventilation Rate,100.0
-CO2 Limit,1000.0
+Parameter,Value,Unit,Source type,Source,Notes
+Students,1200,students,teacher default,Project PDF,Reduced enrolled population for simulation (not official faculty total)
+Teachers,80,teachers,teacher default,Project PDF,Reduced model
+Amphitheaters,6,amphitheatres,official documents,Official faculty documents (Amphi 1 to Amphi 6),Count corrected from 4 to 6 to match shared dataset
+Amphitheater Capacity,200,seats each,teacher default,Project PDF,Official capacity unavailable
+Classrooms,12,classrooms,teacher default,Project PDF,Shared dataset value
+Classroom Capacity,40,seats each,teacher default,Project PDF,Also the fixed CO2 occupancy n=40 (full classroom)
+Labs,3,labs,teacher default,Project PDF,Computer labs in reduced model
+Computers per Lab,30,computers,teacher default,Project PDF,90 computers total
+Library Capacity,80,seats,teacher default,Project PDF,Official seat capacity unavailable
+Cafeteria Counters,3,counters,teacher default,Project PDF,M/M/c service
+Printers,1,printer,teacher default,Project PDF,Maximum 10 jobs in system
+Room Volume,200,m3,teacher default,Project PDF,CO2 sub-model
+CO2 Production,0.018,m3/h per student,teacher default,Project PDF,CO2 sub-model
+Outdoor CO2,420,ppm,teacher default,Project PDF,CO2 sub-model
+Ventilation Rate (closed windows),100,m3/h,teacher default,Project PDF,Lower ventilation scenario
+Ventilation Rate (open windows),1500,m3/h,teacher default,Project PDF,Upper ventilation scenario used in co2_model.py default
+CO2 Limit,1000,ppm,teacher default,Project PDF,Comfort limit

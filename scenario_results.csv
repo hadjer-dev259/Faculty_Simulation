@@ -1,0 +1,9 @@
+Subsystem,Scenario,Key Metric (wait min / blocking %),CI Lower,CI Upper
+Cafeteria (M/M/c),Baseline,0.9042137915840518,0.726717106539519,1.0817104766285845
+Cafeteria (M/M/c),20% More Students,2.2385040502287463,1.7903819694208039,2.6866261310366886
+Cafeteria (M/M/c),One Extra Counter,0.1743678142129587,0.1369879625463119,0.21174766587960547
+Labs (M/M/c/c loss),Baseline,0.0,0.0,0.0
+Labs (M/M/c/c loss),One Lab Closed,0.0,0.0,0.0
+Labs (M/M/c/c loss),20% More Students,0.0,0.0,0.0
+Cafeteria breaks (timetable),Baseline timetable,0.2774275802285194,0.08671185630497905,0.46814330415205974
+Cafeteria breaks (timetable),Timetable +30 min,0.2973055867159894,0.16359165214893212,0.43101952128304666

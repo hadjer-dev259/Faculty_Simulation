@@ -1,0 +1,3 @@
+Scenario,Shift (min),Expected Break Requests,Mean Requests,Mean Waiting Time,CI Lower,CI Upper,Replications,Method
+Baseline timetable,0,44.0,44.4,0.2774275802285194,0.08671185630497905,0.46814330415205974,20,break-only subsystem approximation
+Timetable +30 min,30,67.0,66.7,0.2973055867159894,0.16359165214893212,0.43101952128304666,20,break-only subsystem approximation
