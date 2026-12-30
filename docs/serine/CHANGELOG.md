@@ -1,5 +1,5 @@
-# Change log — Serine corrected proposal (base 794ae01)
-Proposal only: nothing pushed/merged; Hadjer and Chourouk files not modified.
+# Change log — Serine corrected integrated work (base 794ae01)
+Integrated on main (commit 670181f); Hadjer and Chourouk files not modified.
 - queueing_models.py: added explicit mm1() with rho, pi0, L, Lq, W, Wq, utilisation and instability case; main prints printing M/M/1 and unstable one-counter cafeteria. Existing mmc/mm1k/erlang_b formulas verified unchanged.
 - params.py: 6 amphitheatres agreed assumption; STATE_NAMES definitions; Markov P labelled assumed not estimated.
 - markov_chain.py / petri_net.py: state/place/transition/token meanings documented in docstrings; logic unchanged.
